@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>سوّها ولا تسأل — لعبة التحديات</title>
+<style>
+  :root{
+    --bg:#0b0f14;
+    --card:#0f1720;
+    --accent:#ff4d6d;
+    --muted:#9aa6b2;
+    --glass: rgba(255,255,255,0.03);
+    --success:#22c55e;
+    --danger:#ff6363;
+    font-family: "Segoe UI", Roboto, "Noto Naskh Arabic", system-ui, -apple-system, "Helvetica Neue", Arial;
+  }
+  html,body{height:100%;margin:0;padding:0;background:linear-gradient(180deg,#07101a 0%, #041017 100%);color:#e6eef6;direction:rtl}
+  .wrap{max-width:980px;margin:18px auto;padding:18px}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+  header h1{margin:0;font-size:20px;letter-spacing:0.6px}
+  header p{margin:0;color:var(--muted);font-size:13px}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .card{background:linear-gradient(180deg,var(--card),#07121a);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(2,6,12,0.6);border:1px solid rgba(255,255,255,0.03)}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button, .btn {background:var(--accent);color:#081018;padding:10px 14px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+  .btn.gray{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.04)}
+  .mode-toggle{display:flex;gap:6px}
+  input[type="text"]{background:transparent;border:1px solid rgba(255,255,255,0.03);color:var(--muted);padding:10px;border-radius:8px;min-width:160px}
+  .names-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .name-pill{background:var(--glass);padding:8px 10px;border-radius:999px;color:#d9eefb;border:1px solid rgba(255,255,255,0.02)}
+  .game-stage{display:grid;grid-template-columns:1fr 340px;gap:12px;margin-top:14px}
+  .challenge-box{min-height:220px;display:flex;flex-direction:column;gap:12px;justify-content:center;align-items:center;text-align:center;padding:18px}
+  .challenge-text{font-size:20px;font-weight:700;color:#fff;line-height:1.3}
+  .meta{color:var(--muted);font-size:13px}
+  .timer{font-size:28px;font-weight:800;color:var(--accent)}
+  .small{font-size:13px;color:var(--muted)}
+  .level-select{display:flex;gap:8px}
+  .category-list{display:flex;gap:8px;flex-wrap:wrap}
+  label.chk{display:inline-flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.01);cursor:pointer}
+  .footer{margin-top:16px;color:var(--muted);font-size:13px}
+  .right-panel{position:sticky;top:18px}
+  .history{max-height:360px;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+  .hist-item{background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;font-size:13px}
+  .big-btn{padding:14px 18px;font-size:16px}
+  .danger{background:var(--danger)}
+  .success{background:var(--success);color:#01210b}
+  .note{background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:10px;border-radius:10px;border:1px dashed rgba(255,255,255,0.02);color:var(--muted)}
+  .toggle{display:inline-flex;align-items:center;gap:6px}
+  footer{margin-top:24px;text-align:center;color:var(--muted);font-size:13px}
+  @media(max-width:900px){ .game-stage{grid-template-columns:1fr} .right-panel{position:static} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <div style="flex:1">
+      <h1>سوّها ولا تسأل — لعبة التحديات</h1>
+      <p>نظام سريع، لهجة عامية، تحديات حركية/تمثيل/مكالمات قصيرة — تفلّ الجو! (آمن، قصير، مرن)</p>
+    </div>
+    <div style="text-align:left">
+      <div class="small">نسخة: web-single</div>
+      <div class="small">حافظ على قواعد الأمان داخل اللعبة</div>
+    </div>
+  </header>
+
+  <section class="card" aria-labelledby="controls">
+    <div id="controls" class="controls">
+      <div class="mode-toggle">
+        <label class="chk"><input type="radio" name="mode" value="solo" checked> مفرد</label>
+        <label class="chk"><input type="radio" name="mode" value="team"> فرق</label>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="nameInput" type="text" placeholder="أدخل اسم لاعب أو اسم فريق" />
+        <button id="addName" class="btn">أضف</button>
+        <button id="clearNames" class="btn gray">مسح الكل</button>
+      </div>
+
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <div class="level-select">
+          <label class="chk"><input type="radio" name="level" value="normal" checked> عادي</label>
+          <label class="chk"><input type="radio" name="level" value="hard"> صعب</label>
+          <label class="chk"><input type="radio" name="level" value="wild"> وحش</label>
+        </div>
+        <button id="startBtn" class="btn big-btn">ابدأ التحدي</button>
+      </div>
+    </div>
+
+    <div class="names-list" id="namesList" style="margin-top:10px"></div>
+    <div class="small note" style="margin-top:10px">
+      القواعد: كل تحدي مرة وحدة، المكالمات أقل من 15 ثانية، لو قال الطرف "وش فيك؟" ترد فورًا "لعبة 😂".
+    </div>
+  </section>
+
+  <div class="game-stage">
+    <div class="card challenge-box" id="mainArea">
+      <div class="meta">النمط: <span id="modeLabel">مفرد</span> — مستوى: <span id="levelLabel">عادي</span></div>
+      <div class="challenge-text" id="challengeText">اضغط "ابدأ التحدي" عشان تجيك رسالة/حركة وحدة جاهزة</div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
+        <div class="timer" id="timerDisplay">00</div>
+        <div class="small">ثواني متبقية للتنفيذ</div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button id="nextBtn" class="btn gray">تحدي جديد</button>
+        <button id="repeatBtn" class="btn">أعد نفس التحدي</button>
+        <button id="safetyBtn" class="btn danger">قالوا "وش فيك؟" — رد "لعبة 😂"</button>
+      </div>
+
+      <div style="margin-top:12px" class="small">
+        نصيحة: لو التحدي مكالمة، سويها بسرعة — المكالمة تحب التوتر القصير، وبلّغ الطرف فورًا لو صار إزعاج.
+      </div>
+    </div>
+
+    <aside class="right-panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>التصنيفات</strong><div class="small">اختر اللي تبغى يظهر</div></div>
+          <div class="toggle small"><label class="chk"><input type="checkbox" id="catDance" checked> حركات/رقص</label></div>
+        </div>
+        <div style="margin-top:8px" class="category-list">
+          <label class="chk"><input type="checkbox" id="catAct" checked> تمثيل</label>
+          <label class="chk"><input type="checkbox" id="catCall" checked> مكالمات/رسائل</label>
+          <label class="chk"><input type="checkbox" id="catGroup" checked> تحديات جماعية</label>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>السجل (آخر تحديات)</strong></div>
+          <div class="small"><button id="exportLog" class="btn gray">تصدير</button></div>
+        </div>
+        <div class="history" id="history"></div>
+      </div>
+
+      <div class="card" style="margin-top:10px">
+        <div style="display:flex;gap:8px;flex-direction:column">
+          <div class="small">زر إعادة تعيين التحديات (يعيد السماح بظهور اللي طلع)</div>
+          <button id="resetPool" class="btn gray">إعادة تعيين</button>
+          <button id="downloadBtn" class="btn" style="margin-top:8px">حفظ HTML</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="footer card">
+    <div><strong>إرشادات أمان:</strong> لا إزعاج، لا سب، لا تهديد، احترم الأشخاص — لو أحد ضايقك، وقّف التحدي فورًا.</div>
+  </div>
+
+  <footer>حفظ: انسخ الملف وارفعه على أي استضافة لتحصل على رابط مباشر. مبظبوط؟ خلّني أعدل لك حسب اللي تبيه.</footer>
+</div>
+
+<script>
+/* ======= بيانات التحديات (مترجمة لهجة عامية) ======= */
+/* صيغة: كل عنصر نص جاهز. لو الوضع 'team' نغير بعض الضمائر تلقائيًا. */
+const CHALLENGES = {
+  dance: [
+    "ارقص رقصة 'بطة' 10 ثواني بدون موسيقى",
+    "اعمل مشية تخرجك لمدة 10 ثواني وكأنك متخرج",
+    "ارقص رقصة عامر شباب البومب 12 ثانية",
+    "ارقص حركة فوز مبالغ فيها وختمها بالتصفيق",
+    "ارقص بدون تحريك رجليك 10 عدات (حركة على الجذع)",
+    "ارقص وكأنك ربحّت سيارة",
+    "ارقص حركة مبتكرة اخترعتها للتو وورّنا",
+    "اعمل حركة 'أنا مش في هالمكان' بطريقتك",
+    "ارقص وتوقف فجأة كأن الكاميرا قطعت",
+    "ارقص وإنت ثابت مكانك لمدة 15 ثانية"
+  ],
+  acting: [
+    "مثل مشهد درامي: صاحبك غدر فيك، عبّر بالوجه 12 ثانية",
+    "مثل أنك فجأة فزعت بمليون وخلي الناس تفهم الصدمة",
+    "مثل لحظة انخداع رهيبة بدون كلام",
+    "اعمل مشهد وداع مبالغ فيه لمدة 10 ثواني",
+    "مثل إعلان غريب بطريقة تمثيلية مضحكة",
+    "مثل أنك اكتشفت سر كبير وحاول تتصرف طبيعي",
+    "مثل شخص يعرف الخبر غلط ويحاول يبرر",
+    "مثل أنك أول مرة تستخدم جوال وتتفاجأ",
+    "مثل أنك خسرت نهائي لكن تحاول تكون واثق",
+    "اعد مشهد قديم بنفسك ولكن بزيادة درامية"
+  ],
+  calls: [
+    "اتصل وقال: 'شريت طيّارة… تخاويني نفر' — اسكت 3 ثواني وسكّر",
+    "أرسل للي فوقك في الستريك: 'أبي سلف 10 آلاف بشتري تمساح أليف'",
+    "اتصل وقل: 'لو قلت لك بنسافر اليوم بتوافق؟' — اسكت وسكّر",
+    "أرسل رسالة: 'لا أحد يدري… بس الموضوع طلع أكبر' ",
+    "اتصل وقل: 'أنا الآن بالمكان اللي اتفقنا عليه' — اسكت 2 ثانية وسكّر",
+    "أرسل صوت 3 ثواني تقول: 'ترى صدق مو مقلب…' ثم أنه المكالمة",
+    "اتصل وقل: 'جاني إشعار باسمك غريب' — اقفل بسرعة",
+    "أرسل: 'لو شفت شي غريب اليوم تجاهله' ",
+    "اتصل وقل: 'تحتاج توافق بسرعة' — اسكت وسكّر",
+    "أرسل: 'أحتاجك معي اليوم بس لا تسأل'"
+  ],
+  group: [
+    "كل الفريق يعمل نفس الرقصة 10 ثواني",
+    "انتو تمثلون مشهد فزع جماعي بدون كلام",
+    "اعملوا لقطة نهاية فيلم: كل واحد دور",
+    "واحد يمثل والباقي يعمل مؤثر صوتي",
+    "صفوا صف واحد وكل واحد يقفز مرة ثم يجرى بمكانه",
+    "اعملوا تصفيق بدون ترتيب وبالآخر وقفوا فجأة",
+    "كل الفريق يمشي مشية تخرجك 10 خطوات وهميًا",
+    "اختاروا قائد والحركة لازم تنعمل فورًا",
+    "أخر واحد يقلّد الحركة يتحمل تحدي إضافي",
+    "كل الفريق يعمل حركة واحدة ويكررها مع تنويع"
+  ],
+  misc: [
+    "اضحك فجأة بدون سبب لمدة 8 ثواني",
+    "اسكت 15 ثانية واطالع المجموعة بعين ثابتة",
+    "سوي حركة غريبة اخترعتها وتظاهر بالجدية",
+    "قف ثابت بدون حركة 20 ثانية",
+    "لف 6 مرات وامشِ مشية مستقيمة (حذر من دوخة!)",
+    "مثّل أنك تتكلم بس مافي صوت 12 ثانية",
+    "سجل فيديو قصير تقول 'الي يفهم يفهم' بس ما تنشر",
+    "سوي وصلة مقطع صوتي غريب 3 ثواني وارسله",
+    "قل جملة درامية بتمثيل عالي ثم اضحك",
+    "أعد آخر تحدي بأسلوب أكثر جنون"
+  ]
+};
+
+/* تكوين باقة كاملة (دمج القوائم) مع ترتيب ومستويات */
+let pool = [];
+function buildPool(level){
+  // نسخة جديدة من كل مصفوفة حسب المستوى
+  pool = [];
+  const cats = [];
+  if(document.getElementById('catDance').checked) cats.push('dance');
+  if(document.getElementById('catAct').checked) cats.push('acting');
+  if(document.getElementById('catCall').checked) cats.push('calls');
+  if(document.getElementById('catGroup').checked) cats.push('group');
+  if(document.getElementById('catGroup').checked) cats.push('misc'); // misc often groupable
+  if(cats.length===0){ // لو ما اختار شيء نفرض كله
+    cats.push('dance','acting','calls','group','misc');
+  }
+  cats.forEach(cat=>{
+    CHALLENGES[cat].forEach(txt=>{
+      const copy = txt;
+      // ضبط مستوى: في hard/wild نضيف نسخ 'وحش' أو نعدل النص ليصبح أشد
+      if(level === 'normal') pool.push({text:copy,cat});
+      else if(level === 'hard'){
+        pool.push({text:copy + " (بسرعة + بدون تردد)",cat});
+      } else if(level === 'wild'){
+        pool.push({text:copy + " (نفّذ كأنه تحدي وحش — جرّب زيادة دراما)",cat});
+      }
+    });
+  });
+
+  // لإضافة تنويع: دمج عناصر مكررة من كل فئة لزيادة عدد التحديات وصولاً لأكثر من 100
+  // نكرر وعدل بصيغ شبابية إضافية
+  const extra = [
+    "سوي حركة 'مش فاهم' مع إيماءات مبالغ فيها",
+    "اتصل وقل: 'ترا الموضوع حساس' وقطع",
+    "ارقص كأن السيناريو آخر المشهد",
+    "مثل موقف محرج وصحح غلطك بطريقة كوميدية",
+    "کلّك تسوي حركة وصوت تصفيق في النهاية"
+  ];
+  extra.forEach(e=> pool.push({text:e + (level!=='normal' ? ' ('+level+')' : ''),cat:'misc'}));
+
+  // مزيج لزيادة العدد: نأخذ عناصر pool ونضيف تعديلات باللهجة
+  const baseLength = pool.length;
+  for(let i=0;i<baseLength;i++){
+    const p = pool[i].text;
+    // اضافة نسخ بضمائر مختلفة لجعلها فرد/جمع
+    pool.push({text:p + " — (نفّذها بصيغة مبالغ فيها)", cat:pool[i].cat});
+  }
+
+  // أخيراً نحاول ضمان عدم التكرار: نخلط
+  shuffle(pool);
+}
+
+/* ======= وظائف مساعدة ======= */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+const state = {
+  used: new Set(),
+  names: [],
+  mode: 'solo',
+  level: 'normal',
+  current: null,
+  timer: null,
+  timeLeft: 0,
+  history: []
+};
+
+/* ======= DOM عناصر ======= */
+const namesList = document.getElementById('namesList');
+const nameInput = document.getElementById('nameInput');
+const addName = document.getElementById('addName');
+const clearNames = document.getElementById('clearNames');
+const startBtn = document.getElementById('startBtn');
+const challengeText = document.getElementById('challengeText');
+const nextBtn = document.getElementById('nextBtn');
+const repeatBtn = document.getElementById('repeatBtn');
+const timerDisplay = document.getElementById('timerDisplay');
+const historyEl = document.getElementById('history');
+const modeLabel = document.getElementById('modeLabel');
+const levelLabel = document.getElementById('levelLabel');
+const resetPool = document.getElementById('resetPool');
+const exportLog = document.getElementById('exportLog');
+const downloadBtn = document.getElementById('downloadBtn');
+const safetyBtn = document.getElementById('safetyBtn');
+
+/* ======= إدارة الأسماء ======= */
+function renderNames(){
+  namesList.innerHTML = '';
+  state.names.forEach((n,idx)=>{
+    const pill = document.createElement('div');
+    pill.className = 'name-pill';
+    pill.textContent = n;
+    const x = document.createElement('button');
+    x.textContent = '✕';
+    x.style.marginLeft = '8px';
+    x.style.background='transparent';
+    x.style.border='0';
+    x.style.color='var(--muted)';
+    x.style.cursor='pointer';
+    x.onclick = ()=>{ state.names.splice(idx,1); renderNames(); }
+    pill.appendChild(x);
+    namesList.appendChild(pill);
+  });
+}
+addName.onclick = ()=>{
+  const v = nameInput.value.trim();
+  if(!v) return;
+  state.names.push(v);
+  nameInput.value = '';
+  renderNames();
+};
+clearNames.onclick = ()=>{ state.names = []; renderNames(); };
+
+/* ======= وضع و مستوى ======= */
+document.querySelectorAll('input[name="mode"]').forEach(r=>{
+  r.onchange = ()=>{ state.mode = document.querySelector('input[name="mode"]:checked').value; modeLabel.textContent = (state.mode==='solo'?'مفرد':'جمع'); }
+});
+document.querySelectorAll('input[name="level"]').forEach(r=>{
+  r.onchange = ()=>{ state.level = document.querySelector('input[name="level"]:checked').value; levelLabel.textContent = state.level; }
+});
+
+/* ======= بناء الباقة و اختيار تحدي ======= */
+function pickChallenge(){
+  if(pool.length === 0) buildPool(state.level);
+
+  // نأخذ تحدي غير مستخدم
+  while(pool.length>0){
+    const item = pool.shift();
+    if(!state.used.has(item.text)){
+      state.used.add(item.text);
+      state.current = item;
+      return item;
+    }
+  }
+  // لو خلصت الباقة
+  return null;
+}
+
+/* ======= ضبط الضمائر لصيغة الجمع/المفرد ======= */
+function adjustForMode(text){
+  // بسيط: لو فيه عبارات نعدل كلمات محددة
+  if(state.mode === 'team'){
+    // اجعل الضمائر جمع: 'انت'->'انتو'، 'لك'->'لكم'، 'شخص'->'شخص واحد'؟ (نخلي عامة)
+    return text.replace(/\bأنت\b/g,'انتو')
+               .replace(/\bلك\b/g,'لكم')
+               .replace(/\bواحد\b/g,'واحد منكم')
+               .replace(/\bسوي\b/g,'سوّوا')
+               .replace(/\bسويها\b/g,'سوّوها')
+               .replace(/\bارقص\b/g,'ارقصوا')
+               .replace(/\bامشِ\b/g,'امشوا')
+               .replace(/\bدق\b/g,'دقوا')
+               .replace(/\bارسال\b/g,'ارسلوا')
+               .replace(/\bأرسل\b/g,'ارسلوا');
+  } else {
+    // للمفرد: تأكد الكلمات بصيغة مفرد
+    return text.replace(/\bانتو\b/g,'أنت')
+               .replace(/\bلكم\b/g,'لك')
+               .replace(/\bسوّوا\b/g,'سوّ')
+               .replace(/\bارقصوا\b/g,'ارقص')
+               .replace(/\bامشوا\b/g,'امشِ')
+               .replace(/\bدقوا\b/g,'دق')
+               .replace(/\bارسلوا\b/g,'أرسل');
+  }
+}
+
+/* ======= عرض تحدي و عداد ======= */
+function showChallenge(item){
+  if(!item){
+    challengeText.textContent = "خلصت التحديات أو اضبط التصنيفات—اضغط إعادة تعيين لو تبغى تلعب من جديد.";
+    return;
+  }
+  const txt = adjustForMode(item.text);
+  challengeText.textContent = txt;
+  // مدة افتراضية 15 ثانية، لكن للمشاهد والرقص نزود شوي
+  let duration = 15;
+  if(item.cat === 'dance' || item.cat === 'acting') duration = 20;
+  if(item.text.includes('وحش') || state.level==='wild') duration = 25;
+  startTimer(duration);
+  // سجل
+  const name = state.names.length ? (state.mode==='solo' ? state.names[0] : state.names.join(', ')) : (state.mode==='solo' ? 'اللاعب' : 'الفريق');
+  const rec = {time:new Date().toLocaleString('ar-SA'), mode:state.mode, level:state.level, text:txt, players:name};
+  state.history.unshift(rec);
+  refreshHistory();
+}
+
+/* ======= المؤقت ======= */
+function startTimer(sec){
+  clearInterval(state.timer);
+  state.timeLeft = sec;
+  timerDisplay.textContent = String(state.timeLeft).padStart(2,'0');
+  state.timer = setInterval(()=>{
+    state.timeLeft--;
+    timerDisplay.textContent = String(state.timeLeft).padStart(2,'0');
+    if(state.timeLeft <= 0){
+      clearInterval(state.timer);
+      // صوت تنبيه خفيف
+      try{
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type='sine';
+        o.frequency.value=880;
+        o.connect(g); g.connect(ctx.destination); g.gain.value = 0.02;
+        o.start(); setTimeout(()=>{ o.stop(); ctx.close(); },120);
+      }catch(e){}
+    }
+  },1000);
+}
+
+/* ======= زر البدء و التحكم ======= */
+startBtn.onclick = ()=>{
+  // بناء الباقة حسب التصنيفات والمستوى
+  buildPool(state.level);
+  // تحقّق من الأسماء: لو الوضع مفرد ويكثر الأسماء، نحط أول واحد وكان المستخدم يفضل الاختيار
+  if(state.mode==='solo' && state.names.length>1){
+    // نترك الحرية: نختار أول اسم كاساس (بس ما نسأل)
+  }
+  const item = pickChallenge();
+  showChallenge(item);
+};
+
+nextBtn.onclick = ()=>{
+  const item = pickChallenge();
+  showChallenge(item);
+};
+repeatBtn.onclick = ()=>{
+  if(state.current) showChallenge(state.current);
+};
+resetPool.onclick = ()=>{
+  state.used.clear();
+  buildPool(state.level);
+  challengeText.textContent = 'تم إعادة تعيين الباقة — اضغط "تحدي جديد"';
+};
+exportLog.onclick = ()=>{
+  const data = state.history.map(h=>`${h.time} — ${h.players} — ${h.text}`).join("\n");
+  const blob = new Blob([data],{type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'challenges_log.txt';
+  a.click();
+};
+downloadBtn.onclick = ()=>{
+  alert('احفظ صفحة المتصفح كملف HTML أو ارفع الملف الحالي للمشاركة كرابط.');
+};
+safetyBtn.onclick = ()=>{
+  // يدرج رد الأمان في الشات المحلي (سجل) ويردد صوت قصير
+  const txt = state.mode==='solo' ? 'اللعب: قال الطرف "وش فيك؟" — رد: لعبة 😂' : 'اللعب: قالوا "وش فيكم؟" — رد: لعبة 😂';
+  state.history.unshift({time:new Date().toLocaleString('ar-SA'), mode:state.mode, level:state.level, text:txt, players: state.names.join(', ') || 'لا أسماء'});
+  refreshHistory();
+  // صوت تأكيد
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(); o.type='sine'; o.frequency.value=440;
+    const g = ctx.createGain(); g.gain.value = 0.02;
+    o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(()=>{ o.stop(); ctx.close(); },120);
+  }catch(e){}
+};
+
+/* ======= سجل التحديات ======= */
+function refreshHistory(){
+  historyEl.innerHTML = '';
+  state.history.slice(0,60).forEach(h=>{
+    const d = document.createElement('div');
+    d.className = 'hist-item';
+    d.textContent = `${h.time} — ${h.players} — ${h.text}`;
+    historyEl.appendChild(d);
+  });
+}
+
+/* ======= تحميل أولي: بناء باقة أولية ======= */
+buildPool('normal');
+
+/* ======= منع تكرار مبالغ فيه و تحكم سريع ======= */
+/* لو المستخدم يريد أكثر من 100 تحدي: جمعنا عناصر مكررة/متغيرة في pool عند البناء.
+   يمكن تعديل القوائم داخل CHALLENGES في الكود لإضافة/تخصيص عبارات جديدة بسهولة. */
+
+/* ======= اختصارات مفيدة ======= */
+// اختصار لوحة مفاتيح: N = تحدي جديد, R = إعادة، S = أمان
+document.addEventListener('keydown', (e)=>{
+  if(e.key.toLowerCase()==='n') nextBtn.click();
+  if(e.key.toLowerCase()==='r') repeatBtn.click();
+  if(e.key.toLowerCase()==='s') safetyBtn.click();
+});
+
+/* ======= نهاية السكربت ======= */
+</script>
+</body>
+</html>

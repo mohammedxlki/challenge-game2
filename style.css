@@ -1,0 +1,50 @@
+body {
+    font-family: "Tahoma";
+    background: #111;
+    color: #fff;
+    padding: 20px;
+    line-height: 1.9;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.detective-kit .sheet {
+    background: #1d1d1d;
+    padding: 20px;
+    border: 2px dashed #555;
+    margin-bottom: 20px;
+}
+
+.case {
+    background: #1a1a1a;
+    padding: 25px;
+    margin: 25px 0;
+    border-left: 6px solid #c00;
+}
+
+.case h3 {
+    color: #ff4444;
+}
+
+.fake-img {
+    width: 100%;
+    height: 160px;
+    background: linear-gradient(45deg, #222, #444);
+    border: 1px solid #555;
+    margin: 10px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #aaa;
+    font-size: 18px;
+}
+
+.solution-block {
+    background: #222;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-left: 7px solid #0f0;
+}
